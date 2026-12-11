@@ -1,0 +1,26 @@
+extends:
+  - recommended
+
+rules:
+  # ===== PHASE 1: RELAXED (set back to error in Phase 2) =====
+  security-defined: warn
+  operation-summary: warn
+
+  # ===== ORGANIZATION STANDARDS (built-in rules, enforced) =====
+  paths-kebab-case: error
+  operation-operationId: error
+  operation-operationId-unique: error
+
+  # ===== QUALITY (same as recommended, listed for visibility) =====
+  info-license: warn
+  no-ambiguous-paths: warn
+  operation-4xx-response: warn
+
+  # ===== CUSTOM ORGANIZATION RULES =====
+  rule/path-version-prefix:
+    subject:
+      type: Path
+    assertions:
+      pattern: '^/v[0-9]+/'
+    message: Paths must start with a version prefix, e.g. /v1/
+    severity: error

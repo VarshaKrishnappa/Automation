@@ -1,0 +1,93 @@
+openapi: 3.0.3
+info:
+  title: Account Closure API
+  version: 1.0.0
+  description: Submits and tracks account closure requests.
+  license:
+    name: Proprietary
+    url: https://example.com/license
+servers:
+  - url: https://api.example.com
+security:
+  - bearerAuth: []
+paths:
+  /v1/account-closures:
+    post:
+      operationId: createAccountClosure
+      summary: Submit an account closure request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClosureRequest'
+      responses:
+        '202':
+          description: Request accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClosureStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /v1/account-closures/{closure-id}:
+    get:
+      operationId: getAccountClosure
+      summary: Get closure request status
+      parameters:
+        - name: closure-id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Current status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClosureStatus'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    ClosureRequest:
+      type: object
+      required: [accountNumber, reason]
+      properties:
+        accountNumber:
+          type: string
+        reason:
+          type: string
+    ClosureStatus:
+      type: object
+      properties:
+        closureId:
+          type: string
+        status:
+          type: string
+          enum: [PENDING, COMPLETED, REJECTED]
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Closure request not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

@@ -1,0 +1,43 @@
+name: OpenAPI Governance (Redocly)
+
+on:
+  push:
+    branches:
+      - main
+      - feature/**
+      - bugfix/**
+    paths:
+      - 'apis/**'
+      - 'governance/**'
+      - '.github/workflows/openapi-governance.yml'
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  redocly-validation:
+    name: Redocly OpenAPI Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Redocly CLI
+        run: npm install -g @redocly/cli@2
+
+      - name: Run OpenAPI Governance Checks
+        run: |
+          shopt -s nullglob
+          files=(apis/*.yaml apis/*.yml)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No API files found in apis/ - skipping"
+            exit 0
+          fi
+          echo "Linting ${#files[@]} file(s)"
+          redocly lint "${files[@]}" --config governance/redocly.yaml --format=github-actions
